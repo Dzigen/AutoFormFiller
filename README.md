@@ -1,6 +1,6 @@
 # DialogueParser
 
-
+find . -type d -name pycache -exec rm -r {} +
 
 ## Getting started
 
