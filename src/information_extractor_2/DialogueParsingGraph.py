@@ -1,20 +1,20 @@
 from dataclasses import field
-from typing import List, Dict, TypedDict
+from typing import List, Dict, TypedDict, Optional
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from langchain_core.runnables import RunnableConfig
 
-from .utils import DialogueRole, UtteranceLabel, DialogueStateTracker
+from .utils import DialogueRole, UtteranceLabel, DialogueStateTracker, DialogueSession
 from .TopicsTree import TopicsTree, QuestionSection
 
 class DialogueState(TypedDict):
-    dialogue_session: List[Dict[DialogueRole, str]]
+    dialogue_session: DialogueSession
     
     state_tracker: DialogueStateTracker = field(default_factory=lambda: DialogueStateTracker())
     topics_tree: TopicsTree = field(default_factory=lambda: TopicsTree())
 
     current_utterance_idx: int = 0
-    tmp_question_info: QuestionSection = field(default_factory=lambda: QuestionSection())
+    tmp_question_info: Optional[QuestionSection] = None
 
     dialogue_labels: List[UtteranceLabel] = field(default_factory=lambda: list())
 
@@ -36,7 +36,7 @@ def start_dialogue_handler(state: DialogueState, config: RunnableConfig):
     curr_idx = state["current_utterance_idx"]
     state_tracker = state["state_tracker"]
 
-    if state["dialogue_session"][curr_idx]['role'] is not DialogueRole.MANAGER:
+    if state["dialogue_session"][curr_idx]['role'] is not DialogueRole.OPERATOR:
         state_tracker.unknown_action()
         return {'state_tracker': state_tracker}
     
@@ -96,11 +96,11 @@ DIALOGUE_PARSING_GRAPH.add_conditional_edges(
     select_state_handler, 
     {
         'start': 'start_dialogue_handler', 
-        'explicit topic definition (by manager)': 'topic_defining_handler', 
-        'asking main question (by manager)': 'main_asking_handler', 
+        'explicit topic definition (by operator)': 'topic_defining_handler', 
+        'asking main question (by operator)': 'main_asking_handler', 
         'asking clarifying question (by client)': 'clarifying_by_client_handler', 
-        'informing client (by manager)': 'client_informing_handler', 
-        'asking clarifying question (by manager)': 'clarifying_by_manager_handler', 
+        'informing client (by operator)': 'client_informing_handler', 
+        'asking clarifying question (by operator)': 'clarifying_by_manager_handler', 
         'answering main question (by client)': 'answering_main_handler',
         'handling_last_question_section': 'last_question_section_handler',
         'end': END

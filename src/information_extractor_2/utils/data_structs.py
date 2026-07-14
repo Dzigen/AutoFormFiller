@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field, fields, asdict
-from typing import List, Union, Tuple, Dict
+from typing import List, Union, Tuple, Dict, Optional
 from time import time
 from enum import Enum
 import hashlib
@@ -8,6 +8,26 @@ from copy import deepcopy
 import os
 
 from .logger import LogLevel, Logger
+from .enumerators import DialogueRole
+
+@dataclass
+class FormFieldQA:
+    id: str
+    question: str
+    answer: Optional[str] = None
+
+@dataclass
+class FormQA:
+    fields_qa: List[FormFieldQA]
+
+@dataclass
+class DialogueUtterance:
+    role: DialogueRole
+    content: str
+
+@dataclass
+class DialogueSession:
+    messages: List[DialogueUtterance]
 
 def create_id(seed: Union[None, str] = None) -> str:
     if seed is None:

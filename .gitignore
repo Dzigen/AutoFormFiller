@@ -1,2 +1,4 @@
 .aff_venv/
 __pycache__
+.secrets
+personal_ai
